@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShareMenu from '../../components/ShareMenu.astro';
+import { withBase } from '../../data/site';
+
+const titleZh = '两场洪水，一条河谷';
+const titleEn = 'Two floods, one valley';
+const summaryZh = '从吉隆到热索瓦，追踪两条洪流如何在山间交汇，又如何两次打断同一处口岸的通行与同一座水电站的发电。';
+const summaryEn = 'Follow two floods from different Himalayan headwaters into the Gyirong–Rasuwa corridor, where both interrupted a border crossing and a hydropower plant.';
+const pagePath = '/copresent-places/003/';
+const imagePath = (name: string) => withBase('/images/rasuwa/' + name + '.webp');
+const text = (zh: string, en: string) => ({ 'data-lang-zh': zh, 'data-lang-en': en });
+const sources = {
+  route: ['Jiang 等 · 2025 年洪水路径', 'Jiang et al. · 2025 flood route', 'https://doi.org/10.1016/j.geomorph.2026.110317'],
+  collapse: ['ICIMOD · 2026 年岩冰崩调查', 'ICIMOD · 2026 rock and ice collapse', 'https://www.icimod.org/press-releases/second-major-himalayan-flood-in-seven-weeks-raises-new-questions-about-mountain-risk/'],
+  deposits: ['HiRISK · 汇合处的堆积物（第 2 页）', 'HiRISK · deposits at the confluence (p. 2)', 'https://hirisk.org/wp-content/uploads/2026/08/RHA_NP3_RasuwaFlood.pdf'],
+  radar: ['Sentinel Asia · 2025 年雷达判读', 'Sentinel Asia · 2025 radar mapping', 'https://sentinel-asia.org/EO/2025/article20250630NP.html'],
+  grading: ['Copernicus EMS · EMSR927', 'Copernicus EMS · EMSR927', 'https://mapping.emergency.copernicus.eu/activations/EMSR927/'],
+  unosat: ['UNOSAT · 2026 年影响范围', 'UNOSAT · 2026 affected area', 'https://unosat.org/products/4259/'],
+  bridge: ['吉隆口岸复通公告', 'Gyirong reopening announcement', 'https://shb.xizang.gov.cn/zjxz/xzdt/202601/t20260106_517697.html'],
+  initial: ['尼泊尔减灾局 · 首灾简报', 'NDRRMA · first flood report', 'https://ndrrma.gov.np/mediafiles/publications/Rasuwagadhi_Flood_Sitrep1_08072025_.pdf'],
+  comparison: ['Wang 与 Yang · 两次灾害比较', 'Wang & Yang · comparison of the floods', 'https://doi.org/10.1007/s13753-026-00786-y'],
+  power: ['尼泊尔电力局年报 · 第 120–121 页', 'Nepal Electricity Authority · pp. 120–121', 'https://nea.org.np/uploads/shares/td_tender/A%20Year%20In%20Review%20Annual%20Report%202025_2026_compressed.pdf'],
+  disclosure: ['电站业主 · 2026 年灾情披露', 'Plant operator · 2026 damage disclosure', 'https://www.nepalstock.com.np/api/nots/security/fetchFiles?fileLocation=Rasuwagadhi_Hydropower_Company_Limited%2FCompany+News%2F2026-10-08%2FImpact+of+the+Natural+Disaster_1791444620207.pdf'],
+};
+const views = [
+  {
+    id: 'overview', label: ['河谷全景', 'River corridor'], title: ['从两个源区读起', 'Start at the two headwaters'],
+    body: ['沿橙线从普热普冰川向下游看，再沿青线从朗塘利隆峰北坡出发。两条路径在热索桥上游汇合，随后经过口岸、蒂穆雷和夏布鲁贝西。', 'Trace the orange line downstream from Purepu Glacier, then follow the teal line from the north face of Langtang Lirung. The paths meet upstream of the border bridge and continue past Rasuwagadhi, Timure and Syabrubesi.'],
+    note: ['2025 年路径取自公开的研究数据。2026 年上游线根据地形推定，下游与卫星判读对照。', 'The 2025 route comes from published research data. The upper 2026 route follows a terrain-based reconstruction. Satellite mapping provides evidence farther downstream.'],
+    legend: [['orange','2025 年洪水路径','2025 flood route'],['teal','2026 年推定路径','Inferred 2026 route'],['shared','共同河段','Shared river reach']],
+  },
+  {
+    id: 'timure', label: ['蒂穆雷', 'Timure'], title: ['蒂穆雷的坝址与河岸', 'Timure’s dam site and riverbanks'],
+    body: ['在蒂穆雷的 297.0 公顷评估区，两期图层相交约 31.0 公顷。对照图上的坝址，粉色斑块沿河道断续分布，同一段河岸上也有只出现一期信号的地方。', 'The two layers overlap on about 31.0 hectares within the 297.0-hectare Timure study area. Use the dam as a landmark. Pink patches recur along the river, while nearby banks register a signal in only one layer.'],
+    note: ['2025 年雷达记录地表变化，植被和坡地也会影响信号。粉色区可用于选择实地核查地块。', 'The 2025 radar records changes at the surface. Vegetation and steep terrain can also affect the signal. The pink patches identify places for field checks.'],
+    legend: [['orange','2025 年雷达变化','2025 radar change'],['teal','2026 年泥流影响面','2026 debris-flow footprint'],['pink','两期图层相交','Overlap of both layers']],
+  },
+  {
+    id: 'syabrubesi', label: ['夏布鲁贝西', 'Syabrubesi'], title: ['夏布鲁贝西的河湾', 'The river bend at Syabrubesi'],
+    body: ['向下游移至夏布鲁贝西，两期信号在河湾附近再次相遇。345.8 公顷评估区内约有 14.2 公顷相交。这个数字回答的是两份卫星资料在哪里重合。', 'Farther downstream at Syabrubesi, the two signals coincide again around the bend. They overlap on about 14.2 hectares within a 345.8-hectare study area. This area measures where the two satellite products agree spatially.'],
+    note: ['要查明哪些房屋两次受损，需要将这些斑块与逐栋登记、带日期的照片或住户记录逐一匹配。', 'Identifying homes damaged twice requires matching these patches to individual buildings, dated photographs or household records.'],
+    legend: [['orange','2025 年雷达变化','2025 radar change'],['teal','2026 年泥流影响面','2026 debris-flow footprint'],['pink','两期图层相交','Overlap of both layers']],
+  },
+];
+const events = [
+  ['2025.07.08', '原桥被冲毁，电站停发。', 'The original bridge washed away and the plant stopped generating.'],
+  ['2025.12', '电站第一台、第二台机组先后于 6 日和 25 日恢复发电。', 'The first and second generating units returned to service on 6 and 25 December.'],
+  ['2026.01.01', '临时桥投入使用后，口岸正式恢复双向客货通关。', 'Two-way passenger and freight clearance formally resumed via the temporary bridge.'],
+  ['2026.05.14', '第三台机组恢复发电。', 'The third generating unit returned to service.'],
+  ['2026.08.26', '临时桥被冲毁，电站再度停发。', 'The temporary bridge washed away and generation stopped again.'],
+];
+---
+<BaseLayout title={titleZh} titleZh={titleZh} titleEn={titleEn} descriptionZh={summaryZh} descriptionEn={summaryEn} canonicalPath={pagePath} ogType="article" ogImage="/images/rasuwa/overview.webp">
+  <article class="river-story">
+    <header class="essay-head">
+      <div class="folio">
+        <a href={withBase('/copresent-places/')} {...text('共时之地', 'Copresent Places')}>共时之地</a>
+        <span aria-hidden="true">/</span><span>003</span>
+        <time datetime="2026-11" {...text('2026 年 11 月', 'November 2026')}>2026 年 11 月</time>
+      </div>
+      <h1 {...text(titleZh, titleEn)}>{titleZh}</h1>
+      <p class="lede" {...text('相隔约十三个月，两场洪水先后冲断了吉隆—热索瓦的跨境通道。第一次被冲走的是原桥，第二次是让人车重新过河的临时桥。把两年的地图叠起来，这处过境点连接了山上的两个源区，也留下了两场灾害之间人们重建通路的痕迹。', 'About thirteen months apart, two floods severed the Gyirong–Rasuwagadhi crossing. The first swept away the original bridge. The second took the temporary bridge that had brought people and freight back across the river. Read together, the maps connect two mountain headwaters to one crossing and to the work of reopening it between floods.')}>相隔约十三个月，两场洪水先后冲断了吉隆—热索瓦的跨境通道。第一次被冲走的是原桥，第二次是让人车重新过河的临时桥。把两年的地图叠起来，这处过境点连接了山上的两个源区，也留下了两场灾害之间人们重建通路的痕迹。</p>
+    </header>
+
+    <fieldset class="atlas">
+      <legend class="sr" {...text('选择地图视图', 'Choose a map view')}>选择地图视图</legend>
+      {views.map((view, i) => <input class="view-control sr" type="radio" name="rasuwa-map-view" id={'show-' + view.id} checked={i === 0} aria-labelledby={'label-' + view.id} aria-controls={'map-' + view.id} />)}
+      <div class="atlas-bar">
+        <div class="choices">
+          {views.map(v => <label for={'show-' + v.id} id={'label-' + v.id} {...text(v.label[0], v.label[1])}>{v.label[0]}</label>)}
+        </div>
+        <a class="atlas-open" href={imagePath('atlas')} {...text('查看高清原图', 'Open full-resolution map')}>查看高清原图</a>
+      </div>
+      {views.map((view, i) => (
+        <figure class:list={['map-panel', i !== 0 && 'inset']} id={'map-' + view.id}>
+          <div class="map-frame">
+            <img src={imagePath(view.id)} alt={view.title[0] + " / " + view.title[1]} aria-labelledby={'caption-' + view.id} decoding="async" fetchpriority={i === 0 ? 'high' : 'auto'} />
+          </div>
+          <figcaption id={'caption-' + view.id}>
+            <h2 {...text(view.title[0], view.title[1])}>{view.title[0]}</h2>
+            <p {...text(view.body[0], view.body[1])}>{view.body[0]}</p>
+            <ul class="map-key">
+              {view.legend.map(([color, zh, en]) => <li><i class={color} aria-hidden="true"></i><span {...text(zh,en)}>{zh}</span></li>)}
+            </ul>
+            <p class="map-note" {...text(view.note[0], view.note[1])}>{view.note[0]}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </fieldset>
+
+    <div class="reading">
+      <section class="chapter">
+        <h2 {...text('洪流为什么走进同一条河谷？', 'Why did the floods meet in one valley?')}>洪流为什么走进同一条河谷？</h2>
+        <div>
+          <p {...text('2025 年 7 月 8 日，中国西藏普热普冰川上的冰面湖快速泄水。2026 年 8 月 26 日，另一场灾害从尼泊尔朗塘利隆峰北坡开始。基岩失稳，带动上覆冰体崩落，岩屑、冰和水沿支谷下冲。两场灾害的起点分处国界两侧，两条支谷却把洪流先后引入东林藏布。HiRISK 团队在灾后影像中辨认出，2026 年的崩塌物抵达谷底时，那里还留着 2025 年洪水的堆积物。', 'On 8 July 2025, a lake on the surface of Purepu Glacier in Tibet, China, drained rapidly. On 26 August 2026, a different event began on the north face of Langtang Lirung in Nepal. Failing bedrock brought down the ice above it, sending rock, ice and water through a side valley. The starting points lay on opposite sides of the international border. Both tributary valleys led to the Lhende Khola. In post-event imagery, the HiRISK team identified deposits left by the 2025 flood on the valley floor where the 2026 flow arrived.')}>2025 年 7 月 8 日，中国西藏普热普冰川上的冰面湖快速泄水。2026 年 8 月 26 日，另一场灾害从尼泊尔朗塘利隆峰北坡开始。基岩失稳，带动上覆冰体崩落，岩屑、冰和水沿支谷下冲。两场灾害的起点分处国界两侧，两条支谷却把洪流先后引入东林藏布。HiRISK 团队在灾后影像中辨认出，2026 年的崩塌物抵达谷底时，那里还留着 2025 年洪水的堆积物。</p>
+          <p {...text('顺着水系再往下游看，口岸、道路和水电设施集中在博特科西河及其下游特里舒利河沿线。商贸往来需要跨河的桥，取水工程需要靠近河道，进场检修又依赖沿谷道路。同一段谷底承载着几种不同的日常功能，洪流只要抵达其中几个节点，影响便会沿交通和电力网络传开。', 'Farther downstream, the border facilities, roads and hydropower works follow the Bhote Koshi and Trishuli rivers. Trade needs a crossing, a hydropower intake needs the channel, and repair crews need a passable valley road. Many everyday functions depend on the same strip of land. Damage at a few points can interrupt movement and electricity supply well beyond the flood footprint.')}>顺着水系再往下游看，口岸、道路和水电设施集中在博特科西河及其下游特里舒利河沿线。商贸往来需要跨河的桥，取水工程需要靠近河道，进场检修又依赖沿谷道路。同一段谷底承载着几种不同的日常功能，洪流只要抵达其中几个节点，影响便会沿交通和电力网络传开。</p>
+          <div class="refs">{[sources.route, sources.collapse, sources.deposits].map(([zh,en,url]) => <a href={url} {...text(zh,en)}>{zh}</a>)}</div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <h2 {...text('第二场洪水来时，什么已经恢复了？', 'What had recovered by the second flood?')}>第二场洪水来时，什么已经恢复了？</h2>
+        <div>
+          <p {...text('在两年的地图上，口岸都落在同一个点。可把时间放回地图，桥已经换过，电站的三台机组也各有自己的恢复日期。', 'The crossing occupies the same point on both maps. Between those dates, a different bridge carried the traffic, and each of the power plant’s three units had its own return to service.')}>在两年的地图上，口岸都落在同一个点。可把时间放回地图，桥已经换过，电站的三台机组也各有自己的恢复日期。</p>
+          <ol class="chronology">
+            {events.map(([date,zh,en]) => <li><span class="when">{date}</span><span {...text(zh,en)}>{zh}</span></li>)}
+          </ol>
+          <p {...text('第二次灾害后，Rasuwagadhi 水电站业主还记录了进场道路和桥梁受损。对需要进山检修的人来说，修路也是恢复发电的一部分。要进一步量出损失，还要知道每天实际有多少货车过桥，以及每个月有多少电量送入电网。', 'After the second flood, the plant operator also reported damage to access roads and bridges. For crews trying to reach the site, reopening a road was part of restoring generation. Measuring the interruption more precisely would require daily truck crossings and metered monthly electricity delivered to the grid.')}>第二次灾害后，Rasuwagadhi 水电站业主还记录了进场道路和桥梁受损。对需要进山检修的人来说，修路也是恢复发电的一部分。要进一步量出损失，还要知道每天实际有多少货车过桥，以及每个月有多少电量送入电网。</p>
+          <div class="refs">{[sources.initial, sources.bridge, sources.power, sources.comparison, sources.disclosure].map(([zh,en,url]) => <a href={url} {...text(zh,en)}>{zh}</a>)}</div>
+        </div>
+      </section>
+
+      <section class="chapter">
+        <h2 {...text('从卫星斑块走回地面', 'From a satellite patch to a place')}>从卫星斑块走回地面</h2>
+        <div>
+          <p {...text('蒂穆雷和夏布鲁贝西的局部图把问题缩小到河岸上的一块地。两期遥感资料的相交面积用 WGS 84 / UTM 45N 计算。两次观测捕捉的是不同的地表现象，不能直接用相交面积推算两次都被淹的面积或受灾户数。', 'The two inset maps narrow the question to a piece of riverbank. The overlap was calculated in WGS 84 / UTM zone 45N. Because the satellite products detect different surface phenomena, the intersection alone cannot establish the area flooded twice or the number of households affected in both years.')}>蒂穆雷和夏布鲁贝西的局部图把问题缩小到河岸上的一块地。两期遥感资料的相交面积用 WGS 84 / UTM 45N 计算。两次观测捕捉的是不同的地表现象，不能直接用相交面积推算两次都被淹的面积或受灾户数。</p>
+          <p {...text('在这样的地块上，一组最有价值的照片可以记录第一场洪水之后的现场、临时设施启用的那一天，以及第二场洪水之后的变化。只有认清其间换过的桥、修过的路和重新运转的机组，才能说清一个地方第二次究竟失去了什么。', 'A revealing photographic record could show the same site after the first flood, when the replacement came into use, and after the second flood. Following the bridge that was replaced, the road that reopened or the unit that restarted gives a precise meaning to what a place lost the second time.')}>在这样的地块上，一组最有价值的照片可以记录第一场洪水之后的现场、临时设施启用的那一天，以及第二场洪水之后的变化。只有认清其间换过的桥、修过的路和重新运转的机组，才能说清一个地方第二次究竟失去了什么。</p>
+          <div class="refs">{[sources.radar, sources.grading, sources.unosat].map(([zh,en,url]) => <a href={url} {...text(zh,en)}>{zh}</a>)}</div>
+        </div>
+      </section>
+    </div>
+    <aside class="cartography">
+      <h2 {...text('制图说明', 'Map credits')}>制图说明</h2>
+      <p {...text('底图采用 2024 年 11 月 15 日的 Sentinel-2B 真彩色影像与 Copernicus DEM GLO-30。全景图向北斜视，地形略作夸张。两幅局部图均为平面图，虚线为卫星评估区边界。国界线参考 geoBoundaries。2025 年局部图层由 GIC-AIT 提供，经 Sentinel Asia 发布。资料核对至 2026 年 11 月 21 日。', 'The basemap combines Sentinel-2B true-colour imagery from 15 November 2024 with Copernicus DEM GLO-30. The oblique overview looks north with slight vertical exaggeration. The two insets are plan views. Their dashed outlines mark the satellite assessment areas. The international boundary is based on geoBoundaries. GIC-AIT provided the 2025 inset layer via Sentinel Asia. Sources checked on 21 November 2026.')}>底图采用 2024 年 11 月 15 日的 Sentinel-2B 真彩色影像与 Copernicus DEM GLO-30。全景图向北斜视，地形略作夸张。两幅局部图均为平面图，虚线为卫星评估区边界。国界线参考 geoBoundaries。2025 年局部图层由 GIC-AIT 提供，经 Sentinel Asia 发布。资料核对至 2026 年 11 月 21 日。</p>
+      <p lang="en">Contains modified Copernicus Sentinel data (2024). Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.</p>
+    </aside>
+    <footer class="essay-end">
+      <a href={withBase('/copresent-places/')} {...text('返回共时之地', 'Back to Copresent Places')}>返回共时之地</a>
+      <ShareMenu titleZh={titleZh} titleEn={titleEn} descriptionZh={summaryZh} descriptionEn={summaryEn} path={pagePath} compact />
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .river-story { width: min(100%, 1440px); margin: auto; padding: 0 clamp(1rem, 4.2vw, 4.4rem) 3rem; color: var(--ink); }
+  .essay-head { padding: clamp(2rem, 5vw, 4.6rem) 0 clamp(1.4rem, 3.2vw, 2.5rem); }
+  .folio { display: flex; flex-wrap: wrap; gap: .65rem; align-items: baseline; color: var(--forest); font-size: .9rem; font-weight: 700; }
+  .folio a, .essay-end a { text-underline-offset: .25em; }
+  .folio time { color: var(--muted); font-weight: 450; margin-inline-start: .65rem; }
+  .essay-head h1, .chapter h2, .map-panel h2 { font-family: "Instrument Serif", "Noto Serif CJK SC", "Songti SC", SimSun, Georgia, serif; font-weight: 550; text-wrap: balance; }
+  .essay-head h1 { font-size: clamp(2.5rem, 6.3vw, 5.4rem); line-height: 1.1; letter-spacing: -.035em; margin: .75rem 0 .9rem; color: #18382e; }
+  .lede { line-height: 1.85; font-size: clamp(1.02rem, 1.35vw, 1.23rem); max-width: 72ch; margin: 0; }
+  .atlas { min-width: 0; position: relative; margin: 0; padding: 0; border: 1px solid #cbd6ce; background: #fff; }
+  .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; border: 0; }
+  .atlas-bar, .choices { display: flex; align-items: center; flex-wrap: wrap; }
+  .atlas-bar { justify-content: space-between; gap: .4rem 1rem; padding: .65rem .9rem; border-bottom: 1px solid #cbd6ce; }
+  .choices { gap: .2rem; }
+  .choices label { display: inline-flex; align-items: center; font-weight: 600; font-size: .93rem; cursor: pointer; padding: .5rem .85rem; color: #315a4c; min-height: 2.65rem; }
+  .choices label:hover { background: #e9eee6; }
+  #show-overview:checked ~ .atlas-bar [for="show-overview"], #show-timure:checked ~ .atlas-bar [for="show-timure"], #show-syabrubesi:checked ~ .atlas-bar [for="show-syabrubesi"] { background: #214d43; color: white; }
+  #show-overview:focus-visible ~ .atlas-bar [for="show-overview"], #show-timure:focus-visible ~ .atlas-bar [for="show-timure"], #show-syabrubesi:focus-visible ~ .atlas-bar [for="show-syabrubesi"] { outline: 3px solid #b27a32; outline-offset: 2px; }
+  .atlas-open, .refs a { color: #245344; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .atlas-open { font-size: .9rem; padding: .4rem .35rem; }
+  .map-panel { display: none; margin: 0; grid-template-columns: minmax(0, 1.95fr) minmax(14rem, 1fr); }
+  #show-overview:checked ~ #map-overview, #show-timure:checked ~ #map-timure, #show-syabrubesi:checked ~ #map-syabrubesi { display: grid; }
+  .map-frame { display: grid; place-items: center; background: #172d27; }
+  .map-frame img { display: block; width: 100%; height: auto; }
+  .inset .map-frame { background: #e1e5dc; }
+  .inset .map-frame img { width: auto; max-height: clamp(23rem, 41vw, 36rem); max-width: 100%; }
+  .map-panel figcaption { padding: clamp(1.25rem, 2.6vw, 2.65rem); align-self: center; }
+  .map-panel h2 { font-size: clamp(1.45rem, 2.2vw, 2.25rem); line-height: 1.32; color: #173e32; margin: 0 0 .8rem; }
+  .map-panel p { margin: 0; font-size: 1rem; line-height: 1.8; }
+  .map-key { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .35rem; font-size: .9rem; }
+  .map-key li { display: flex; align-items: center; gap: .55rem; }
+  .map-key i { width: 1.65rem; height: .26rem; flex: 0 0 auto; }
+  .inset .map-key i { width: 1.1rem; height: .65rem; }
+  .orange { background: #d68f37; } .teal { background: #36a297; } .pink { background: #ce78a8; }
+  .shared { background: repeating-linear-gradient(90deg, #d68f37 0 7px,#36a297 7px 14px); }
+  .map-panel .map-note { color: #50645a; border-top: 1px solid var(--line); padding-top: .8rem; font-size: .91rem; line-height: 1.72; }
+  .reading { margin: 2.5rem auto 0; max-width: 68rem; }
+  .chapter { display: grid; grid-template-columns: minmax(10rem, .85fr) minmax(0, 2.15fr); gap: clamp(1.25rem, 4vw, 4rem); padding: clamp(1.75rem, 4vw, 3.15rem) 0; border-top: 1px solid #bbc9be; }
+  .chapter h2 { margin: .05rem 0 0; color: #214d43; line-height: 1.43; font-size: clamp(1.65rem, 2.65vw, 2.4rem); }
+  .chapter p { margin: 0 0 1rem; line-height: 1.95; font-size: 1.05rem; }
+  .refs { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .875rem; }
+  .chronology { padding: 0; list-style: none; margin: 1rem 0 1.3rem; }
+  .chronology li { display: grid; grid-template-columns: 7.2rem 1fr; gap: 1rem; padding: .75rem 0; border-top: 1px solid var(--line); line-height: 1.7; }
+  .chronology li:last-child { border-bottom: 1px solid var(--line); }
+  .when { font-family: ui-monospace, monospace; font-size: .92rem; font-variant-numeric: tabular-nums; font-weight: 650; color: var(--forest); padding-top: .1rem; }
+  .cartography, .essay-end { max-width: 68rem; margin: auto; }
+  .cartography { border-top: 1px solid #bbc9be; padding: 1.5rem 0 .8rem; }
+  .cartography h2 { margin: 0 0 .5rem; font-size: 1rem; color: var(--forest); }
+  .cartography p { margin: 0 0 .5rem; font-size: .88rem; line-height: 1.75; color: #516358; }
+  .essay-end { padding-top: 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; color: var(--forest); }
+  @media (max-width: 790px) {
+    .map-panel, .chapter { grid-template-columns: 1fr; }
+    .inset .map-frame img { max-height: 27rem; }
+    .map-panel figcaption { padding: 1.2rem; } .chapter { gap: .85rem; }
+    .reading { margin-top: 1.5rem; } .folio time { margin-inline-start: .25rem; }
+  }
+  @media (max-width: 420px) {
+    .choices label { padding-inline: .6rem; } .atlas-bar { padding-inline: .4rem; }
+    .chronology li { grid-template-columns: 6.15rem 1fr; gap: .55rem; }
+  }
+  @media print {
+    .river-story { width: 100%; padding: 0; }
+    .atlas-bar, .essay-end { display: none; }
+    .atlas .map-panel { display: grid; grid-template-columns: 1fr 1fr; break-inside: avoid; }
+    .map-frame, .inset .map-frame { background: white; }
+    .inset .map-frame img { max-height: 15rem; }
+    .atlas { border: none; }
+  }
+</style>
