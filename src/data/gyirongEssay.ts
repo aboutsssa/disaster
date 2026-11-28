@@ -68,7 +68,7 @@ export const shocks = [
   },
   {
     date: '2025.07.08',
-    title: ['冰湖溃决，桥梁中断', 'A lake outburst severs the bridge'],
+    title: ['冰面湖溃决洪水', 'Supraglacial lake outburst flood'],
     paragraphs: [
       ['2025年7月8日，普热普冰川上的冰面湖快速泄水，洪流沿东林藏布河流域向下游传播，裹挟泥沙，冲毁热索桥（友谊桥），跨境物流与依赖口岸的服务业便同时受到冲击。2026年1月1日，临时桥投入使用。', 'On 8 July 2025, a supraglacial lake on Purepu Glacier drained rapidly. The flood travelled downstream through the Donglin Tsangpo / Lhende Khola basin, carrying sediment and destroying the Rasuwa Friendship Bridge. Cross-border freight and services dependent on the crossing were disrupted together. A temporary bridge entered service on 1 January 2026.'],
       ['冰川上的变化，由点及面。口岸的发展扩大了交往与谋生的机会，也让更多人的生活依赖这一个过河点。桥梁的恢复承载着两种期待：能够重新出发，也能够在下一次环境变化面前拥有更充分的应对条件。', 'Changes on a glacier extend far beyond their point of origin. Development at the crossing expands opportunities for exchange and work while making more lives dependent on this one passage. Restoring the bridge carries two expectations: being able to begin again and having better means to respond to the next change in the environment.'],
@@ -77,7 +77,7 @@ export const shocks = [
   },
   {
     date: '2026.08.26',
-    title: ['高位冰岩崩，转化为泥石流', 'A rock and ice collapse becomes a debris flow'],
+    title: ['高位冰岩崩，碎屑-泥石流', 'High-altitude rock and ice collapse: from debris to debris flow'],
     paragraphs: [
       ['2026年8月26日上午，尼泊尔境内朗塘利隆峰（蓝塘里壤峰）北坡发生高位冰岩崩。崩塌物沿约22公里沟谷运动，沿途卷入泥沙与河水，约7分钟抵达吉隆口岸。', 'On the morning of 26 August 2026, a high-altitude rock and ice collapse occurred on the north face of Langtang Lirung in Nepal. The collapsed material travelled through about 22 kilometres of valley, entraining sediment and river water, and reached the Gyirong crossing in about seven minutes.'],
       ['这场灾害再次冲击口岸及临时桥。9月6日的核查通报记录，失联外籍人员涉及23个国家。来自不同地方的人，在口岸工作、交易或短暂停留，共同进入了这条灾害链的影响范围。跨境通道所聚集的流动人口，也使搜救、身份核查和家属联络具有跨国尺度。', 'The disaster struck the crossing and its temporary bridge again. A verification briefing on 6 September reported foreign missing persons from 23 countries. People who worked, traded or paused briefly at the crossing had entered the same hazard footprint. The mobile population gathered by an international corridor also gave search, identification and contact with families an international dimension.'],
