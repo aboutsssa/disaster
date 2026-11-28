@@ -6,7 +6,7 @@ import { withBase } from '../../data/site';
 import { titleZh, titleEn, summaryZh, summaryEn, opening, keyStatement, earlyChapters, shocks, closingChapters } from '../../data/gyirongEssay';
 
 const pagePath = '/copresent-places/003/';
-const imagePath = (name: string) => withBase('/images/rasuwa/' + name + '.webp');
+const imagePath = (name: string, format: 'webp' | 'jpg' = 'webp') => withBase('/images/rasuwa/' + name + '.' + format);
 const text = (zh: string, en: string) => ({ 'data-lang-zh': zh, 'data-lang-en': en });
 const sources = {
   bridge: ['吉隆口岸复通公告', 'Gyirong reopening announcement', 'https://shb.xizang.gov.cn/zjxz/xzdt/202601/t20260106_517697.html'],
@@ -16,17 +16,17 @@ const sources = {
 };
 const views = [
   {
-    id: 'overview', label: ['河谷全景', 'River corridor'], title: ['从两个源区读起', 'Start at the two headwaters'],
+    id: 'overview', width: 1890, height: 1238, label: ['河谷全景', 'River corridor'], title: ['从两个源区读起', 'Start at the two headwaters'],
     body: ['沿橙线从普热普冰川向下游看，再沿青线从朗塘利隆峰北坡出发。两条路径在热索桥上游汇合，随后经过口岸、蒂穆雷和夏布鲁贝西。', 'Trace the orange line downstream from Purepu Glacier, then follow the teal line from the north face of Langtang Lirung. The paths meet upstream of the border bridge and continue past Rasuwagadhi, Timure and Syabrubesi.'],
     legend: [['orange','2025 年洪水路径','2025 flood route'],['teal','2026 年推定路径','Inferred 2026 route'],['shared','共同河段','Shared river reach']],
   },
   {
-    id: 'timure', label: ['蒂穆雷', 'Timure'], title: ['蒂穆雷的坝址与河岸', 'Timure’s dam site and riverbanks'],
+    id: 'timure', width: 757, height: 1150, label: ['蒂穆雷', 'Timure'], title: ['蒂穆雷的坝址与河岸', 'Timure’s dam site and riverbanks'],
     body: ['在蒂穆雷的 297.0 公顷评估区，两期图层相交约 31.0 公顷。对照图上的坝址，粉色斑块沿河道断续分布，同一段河岸上也有只出现一期信号的地方。', 'The two layers overlap on about 31.0 hectares within the 297.0-hectare Timure study area. Use the dam as a landmark. Pink patches recur along the river, while nearby banks register a signal in only one layer.'],
     legend: [['orange','2025 年雷达变化','2025 radar change'],['teal','2026 年泥流影响面','2026 debris-flow footprint'],['pink','两期图层相交','Overlap of both layers']],
   },
   {
-    id: 'syabrubesi', label: ['夏布鲁贝西', 'Syabrubesi'], title: ['夏布鲁贝西的河湾', 'The river bend at Syabrubesi'],
+    id: 'syabrubesi', width: 757, height: 1150, label: ['夏布鲁贝西', 'Syabrubesi'], title: ['夏布鲁贝西的河湾', 'The river bend at Syabrubesi'],
     body: ['向下游移至夏布鲁贝西，两期信号在河湾附近再次相遇。345.8 公顷评估区内约有 14.2 公顷相交。这个数字回答的是两份卫星资料在哪里重合。', 'Farther downstream at Syabrubesi, the two signals coincide again around the bend. They overlap on about 14.2 hectares within a 345.8-hectare study area. This area measures where the two satellite products agree spatially.'],
     legend: [['orange','2025 年雷达变化','2025 radar change'],['teal','2026 年泥流影响面','2026 debris-flow footprint'],['pink','两期图层相交','Overlap of both layers']],
   },
@@ -99,7 +99,10 @@ const events = [
       {views.map((view, i) => (
         <figure class:list={['map-panel', i !== 0 && 'inset']} id={'map-' + view.id}>
           <div class="map-frame">
-            <img src={imagePath(view.id)} alt={view.title[0] + " / " + view.title[1]} aria-labelledby={i === 0 ? undefined : 'caption-' + view.id} decoding="async" loading="lazy" />
+            {i === 0 ? <picture>
+              <source media="(max-width: 790px)" srcset={imagePath('overview-mobile', 'jpg')} type="image/jpeg" />
+              <img src={imagePath(view.id, 'jpg')} width={view.width} height={view.height} alt={view.title[0] + " / " + view.title[1]} loading="eager" />
+            </picture> : <img src={imagePath(view.id, 'jpg')} width={view.width} height={view.height} alt={view.title[0] + " / " + view.title[1]} aria-labelledby={'caption-' + view.id} loading="eager" />}
           </div>
           {i !== 0 && <figcaption id={'caption-' + view.id}>
             <h2 {...text(view.title[0], view.title[1])}>{view.title[0]}</h2>
@@ -153,6 +156,7 @@ const events = [
   #show-overview:checked ~ #map-overview, #show-timure:checked ~ #map-timure, #show-syabrubesi:checked ~ #map-syabrubesi { display: grid; }
   #map-overview { grid-template-columns: minmax(0, 1fr); }
   .map-frame { display: grid; place-items: center; background: var(--paper); }
+  .map-frame picture { display: block; width: 100%; min-width: 0; }
   .map-frame img { display: block; width: 100%; height: auto; margin-inline: auto; }
   .inset .map-frame img { width: auto; max-height: clamp(23rem, 41vw, 36rem); max-width: 100%; }
   .map-panel figcaption { padding: clamp(1.25rem, 2.6vw, 2.65rem); align-self: center; }
