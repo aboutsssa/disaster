@@ -4,8 +4,8 @@ export const summaryZh = '从蕃尼古道到吉隆口岸，在三次灾害之间
 export const summaryEn = 'From the old Tibet–Nepal route to the Gyirong crossing, three disasters reveal how environmental and economic change reshape risk and everyday life. The route sustains livelihoods while exposing them to danger; memory and attachment give the choice to stay its meaning.';
 
 export const opening = [
-  '吉隆沟的人管自己住的地方叫“舒适村”。莲花生路过时起的名字，藏语里是“欢乐”的意思。但这条沟同时也是喜马拉雅南麓最深的裂缝之一，泥石流从冰川末端冲下来，只需要十几分钟就能把口岸吞掉。',
-  'People in the Gyirong valley call the place they live “comfortable village.” The name, given by Padmasambhava as he passed through, means “joy” in Tibetan. But this valley is also one of the deepest clefts on the southern flank of the Himalaya. A debris flow rushing down from a glacier terminus can engulf the border crossing in little more than ten minutes.'
+  '吉隆沟的人管自己住的地方叫“舒适村”。莲花生路过时起的名字，藏语里是“欢乐”的意思。但这条沟同时也是喜马拉雅南麓最深的裂缝之一，泥石流从冰川末端冲下来，只需要几分钟就能把口岸吞掉。',
+  'People in the Gyirong valley call the place they live “comfortable village.” The name, given by Padmasambhava as he passed through, means “joy” in Tibetan. But this valley is also one of the deepest clefts on the southern flank of the Himalaya. A debris flow rushing down from a glacier terminus can engulf the border crossing in just a few minutes.'
 ];
 
 export const keyStatement = [
