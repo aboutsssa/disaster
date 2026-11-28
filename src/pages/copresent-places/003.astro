@@ -13,22 +13,29 @@ const sources = {
   comparison: ['Wang 与 Yang · 两次灾害比较', 'Wang & Yang · comparison of the floods', 'https://doi.org/10.1007/s13753-026-00786-y'],
   power: ['尼泊尔电力局年报 · 第 120–121 页', 'Nepal Electricity Authority · pp. 120–121', 'https://nea.org.np/uploads/shares/td_tender/A%20Year%20In%20Review%20Annual%20Report%202025_2026_compressed.pdf'],
   disclosure: ['电站业主 · 2026 年灾情披露', 'Plant operator · 2026 damage disclosure', 'https://www.nepalstock.com.np/api/nots/security/fetchFiles?fileLocation=Rasuwagadhi_Hydropower_Company_Limited%2FCompany+News%2F2026-10-08%2FImpact+of+the+Natural+Disaster_1791444620207.pdf'],
+  shutdown2026: ['电站业主 · 2026年洪灾停产公告', 'Plant operator · shutdown after the 2026 flood', 'https://rghpcl.com.np/media/2026/08/Information-on-damaged-caused-by-Flooding-2083-05-11.pdf'],
+  relief2026: ['尼泊尔红十字会 · 2026年灾情简报', 'Nepal Red Cross · 2026 flood update', 'https://nrcs.org/resources/news-and-events/rasuwa-flood-situation-update-26-august-2026-2/'],
+  road2025: ['加德满都邮报 · 2025年断路报道', 'The Kathmandu Post · roads cut off in 2025', 'https://kathmandupost.com/province-no-3/2025/07/13/timure-remains-out-of-road-connection'],
+  syabrubesi2026: ['OnlineKhabar · 2026年灾后实地报道', 'OnlineKhabar · reporting from Syabrubesi after the 2026 flood', 'https://english.onlinekhabar.com/flood-syabrubesi-survivors-rebuild.html'],
 };
 const views = [
   {
     id: 'overview', width: 1890, height: 1238, label: ['河谷全景', 'River corridor'], title: ['从两个源区读起', 'Start at the two headwaters'],
     body: ['沿橙线从普热普冰川向下游看，再沿青线从朗塘利隆峰北坡出发。两条路径在热索桥上游汇合，随后经过口岸、蒂穆雷和夏布鲁贝西。', 'Trace the orange line downstream from Purepu Glacier, then follow the teal line from the north face of Langtang Lirung. The paths meet upstream of the border bridge and continue past Rasuwagadhi, Timure and Syabrubesi.'],
     legend: [['orange','2025 年洪水路径','2025 flood route'],['teal','2026 年推定路径','Inferred 2026 route'],['shared','共同河段','Shared river reach']],
+    references: [],
   },
   {
     id: 'timure', width: 757, height: 1150, label: ['蒂穆雷', 'Timure'], title: ['蒂穆雷的坝址与河岸', 'Timure’s dam site and riverbanks'],
-    body: ['在蒂穆雷的 297.0 公顷评估区，两期图层相交约 31.0 公顷。对照图上的坝址，粉色斑块沿河道断续分布，同一段河岸上也有只出现一期信号的地方。', 'The two layers overlap on about 31.0 hectares within the 297.0-hectare Timure study area. Use the dam as a landmark. Pink patches recur along the river, while nearby banks register a signal in only one layer.'],
+    body: ['2025年洪水损坏了热索瓦嘎迪水电站的坝首和厂房。三台机组陆续修复，到2026年5月才全部恢复发电；三个多月后，8月26日的洪流又使电站停运，也冲击了附近的市场、海关和道路。', 'The 2025 flood damaged the headworks and powerhouse of the Rasuwagadhi hydropower plant. It was not until May 2026 that all three units were generating again. Just over three months later, the 26 August flood shut the plant down again and damaged nearby markets, customs facilities and roads.'],
     legend: [['orange','2025 年雷达变化','2025 radar change'],['teal','2026 年泥流影响面','2026 debris-flow footprint'],['pink','两期图层相交','Overlap of both layers']],
+    references: [sources.power, sources.shutdown2026, sources.relief2026],
   },
   {
     id: 'syabrubesi', width: 757, height: 1150, label: ['夏布鲁贝西', 'Syabrubesi'], title: ['夏布鲁贝西的河湾', 'The river bend at Syabrubesi'],
-    body: ['向下游移至夏布鲁贝西，两期信号在河湾附近再次相遇。345.8 公顷评估区内约有 14.2 公顷相交。这个数字回答的是两份卫星资料在哪里重合。', 'Farther downstream at Syabrubesi, the two signals coincide again around the bend. They overlap on about 14.2 hectares within a 345.8-hectare study area. This area measures where the two satellite products agree spatially.'],
+    body: ['夏布鲁贝西是前往朗塘徒步的落脚镇。2025年7月，通往热索口岸的公路被洪水冲断；2026年8月，镇上的桥梁、集市和民居又遭重创。灾后近一个月，居民仍靠简易索道过河，粮食等物资还要靠直升机运送。', 'Syabrubesi is a stopover town for trekkers heading to Langtang. In July 2025, floods cut the road to the Rasuwa border crossing. In August 2026, another flood devastated the town’s bridges, market and homes. Nearly a month later, residents were still crossing the river by a makeshift cable crossing, while helicopters brought in food and other supplies.'],
     legend: [['orange','2025 年雷达变化','2025 radar change'],['teal','2026 年泥流影响面','2026 debris-flow footprint'],['pink','两期图层相交','Overlap of both layers']],
+    references: [sources.road2025, sources.syabrubesi2026],
   },
 ];
 const events = [
@@ -110,6 +117,7 @@ const events = [
             <ul class="map-key">
               {view.legend.map(([color, zh, en]) => <li><i class={color} aria-hidden="true"></i><span {...text(zh,en)}>{zh}</span></li>)}
             </ul>
+            <div class="refs caption-refs">{view.references.map(([zh,en,url]) => <a href={url} {...text(zh,en)}>{zh}</a>)}</div>
           </figcaption>}
         </figure>
       ))}
@@ -165,6 +173,7 @@ const events = [
   .map-key { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .35rem; font-size: .9rem; }
   .map-key li { display: flex; align-items: center; gap: .55rem; }
   .map-key i { width: 1.65rem; height: .26rem; flex: 0 0 auto; }
+  .caption-refs { line-height: 1.7; }
   .inset .map-key i { width: 1.1rem; height: .65rem; }
   .orange { background: #d68f37; } .teal { background: #36a297; } .pink { background: #ce78a8; }
   .shared { background: repeating-linear-gradient(90deg, #d68f37 0 7px,#36a297 7px 14px); }
