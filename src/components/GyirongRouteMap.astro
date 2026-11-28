@@ -1,0 +1,391 @@
+﻿---
+import { routeCategories, routeNodes, routeStories } from '../data/gyirongRoute';
+import 'maplibre-gl/dist/maplibre-gl.css';
+const text = (zh: string, en: string) => ({ 'data-lang-zh': zh, 'data-lang-en': en });
+---
+
+<gyirong-route-map class="route-map" data-gyirong-route data-playing="false" data-map-state="loading">
+  <h3 class="route-heading" {...text('蕃尼古道线路示意', 'Tibet–Nepal Route Schematic')}>蕃尼古道线路示意</h3>
+  <div class="route-toolbar">
+    <div class="route-filters" role="group" aria-label="筛选交流类型 / Filter exchanges">
+      {routeCategories.map(category => <button type="button" data-route-filter={category.id} aria-pressed={category.id === 'all'} style={`--category-color:${category.color}`}>
+        <i aria-hidden="true"></i><span {...text(category.label[0],category.label[1])}>{category.label[0]}</span>
+      </button>)}
+    </div>
+  </div>
+  <div class="route-main">
+    <div class="route-stage" role="region" aria-label="蕃尼古道卫星地图；方向键切换故事 / Satellite route map; arrow keys change stories" tabindex="0">
+      <div class="route-geographic-map" aria-label="可拖动缩放的卫星地图 / Interactive satellite map"></div>
+      <div class="map-feedback">
+        <p class="route-map-status" role="status" {...text('正在载入卫星地图…', 'Loading satellite map…')}>正在载入卫星地图…</p>
+        <button type="button" data-route-action="retry" hidden {...text('重新加载', 'Try again')}>重新加载</button>
+      </div>
+      <div class="stage-controls" role="group" aria-label="地图与播放 / Map and playback">
+        <button type="button" data-route-action="overview" {...text('全览', 'Overview')}>全览</button>
+        <button type="button" data-route-action="play" aria-pressed="false" {...text('播放古道', 'Play journey')}>播放古道</button>
+      </div>
+      <noscript><p class="no-script">请启用 JavaScript 查看地图。 / Enable JavaScript to view the map.</p></noscript>
+    </div>
+    <div class="route-reader" aria-live="polite" aria-atomic="true">
+      {routeStories.map((story,index) => {
+        const category = routeCategories.find(c => c.id === story.category)!;
+        const node = routeNodes.find(n => n.id === story.node)!;
+        return <article class="route-card" data-route-card={story.id} hidden={index !== 0} style={`--story-color:${category.color}`}>
+          <div class="story-meta"><span class="story-category" {...text(category.label[0],category.label[1])}>{category.label[0]}</span><span {...text(story.era[0],story.era[1])}>{story.era[0]}</span></div>
+          <p class="story-place"><span class="story-number">{String(index + 1).padStart(2,'0')}</span><span {...text(node.name[0],node.name[1])}>{node.name[0]}</span></p>
+          <h4 {...text(story.title[0],story.title[1])}>{story.title[0]}</h4>
+          <p class="story-body" {...text(story.body[0],story.body[1])}>{story.body[0]}</p>
+          <a class="story-source" href={story.source[2]} target="_blank" rel="noopener noreferrer" {...text(story.source[0] + ' ↗',story.source[1] + ' ↗')}>{story.source[0]} ↗</a>
+        </article>;
+      })}
+      <div class="story-navigation" role="group" aria-label="切换故事 / Change story">
+        <button type="button" data-route-action="previous" aria-label="上一个故事 / Previous story">←</button>
+        <span class="route-counter">01 / 08</span>
+        <button type="button" data-route-action="next" aria-label="下一个故事 / Next story">→</button>
+      </div>
+    </div>
+  </div>
+  <ol class="route-story-list" aria-label="古道故事 / Route stories">
+    {routeStories.map((story,index) => <li data-route-story-item={story.id}><button type="button" data-route-story={story.id} aria-pressed={index === 0}><span class="stop-index">{String(index + 1).padStart(2,'0')}</span><span {...text(story.title[0],story.title[1])}>{story.title[0]}</span></button></li>)}
+  </ol>
+</gyirong-route-map>
+
+<script>
+  import { routeNodes, routeStories, buildRouteGeometry } from '../data/gyirongRoute';
+  import type { Map as LibreMap, Marker, GeoJSONSource } from 'maplibre-gl';
+
+  class GyirongRouteMap extends HTMLElement {
+    private dispose?: () => void;
+    connectedCallback() {
+      if (this.dispose) return;
+      const root = this;
+      const abort = new AbortController();
+      const { signal } = abort;
+      const stage = root.querySelector<HTMLElement>('.route-stage')!;
+      const container = root.querySelector<HTMLElement>('.route-geographic-map')!;
+      const feedback = root.querySelector<HTMLElement>('.map-feedback')!;
+      const status = root.querySelector<HTMLElement>('.route-map-status')!;
+      const retry = root.querySelector<HTMLButtonElement>('[data-route-action="retry"]')!;
+      const play = root.querySelector<HTMLButtonElement>('[data-route-action="play"]')!;
+      const counter = root.querySelector<HTMLElement>('.route-counter')!;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const language = () => document.documentElement.dataset.language === 'en' ? 1 : 0;
+      const geometry = buildRouteGeometry();
+      let active = 0;
+      let filter = 'all';
+      let timer: ReturnType<typeof setInterval> | undefined;
+      let loadTimeout: ReturnType<typeof setTimeout> | undefined;
+      let map: LibreMap | undefined;
+      let ready = false;
+      let loading = false;
+      let disposed = false;
+      let focused = false;
+      let generation = 0;
+      let markers: { node: string; marker: Marker; button: HTMLButtonElement }[] = [];
+      const copy = (element: HTMLElement,zh: string,en: string) => {
+        element.dataset.langZh = zh;
+        element.dataset.langEn = en;
+        element.textContent = language() === 1 ? en : zh;
+      };
+      const available = () => routeStories.flatMap((story,index) => filter === 'all' || story.category === filter ? [index] : []);
+      const stop = () => {
+        if (timer) clearInterval(timer);
+        timer = undefined;
+        root.dataset.playing = 'false';
+        play.setAttribute('aria-pressed','false');
+        copy(play,'播放古道','Play journey');
+      };
+      const compactMobileAttribution = () => {
+        if (container.clientWidth < 600) {
+          container.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+        }
+      };
+      const positionLabels = () => {
+        if (!map || !ready) return;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        markers.forEach(({node,button}) => {
+          const place = routeNodes.find(item => item.id === node)!;
+          const point = map!.project([...place.coordinates]);
+          const onScreen = point.x >= -12 && point.x <= width + 12 && point.y >= -12 && point.y <= height + 12;
+          button.style.visibility = onScreen ? '' : 'hidden';
+          if (!onScreen) return;
+          const label = button.querySelector<HTMLSpanElement>('span')!;
+          const labelWidth = label.offsetWidth;
+          const labelHeight = label.offsetHeight;
+          const roomOnLeft = point.x >= labelWidth + 24;
+          const roomOnRight = point.x + labelWidth + 24 <= width;
+          const preferLeft = roomOnLeft && (point.x > width * .65 || node === 'gyirong' || !roomOnRight);
+          const offsetY = node === 'zongga' ? -39 : node === 'rasuwa' ? 20 : node === 'kathmandu' ? 29 : -18;
+          const x = Math.max(8,Math.min(width - labelWidth - 8,point.x + (preferLeft ? -labelWidth - 16 : 10)));
+          const y = Math.max(8,Math.min(height - labelHeight - 70,point.y + offsetY));
+          label.style.left = `${x - point.x + 8}px`;
+          label.style.top = `${y - point.y + 8}px`;
+        });
+      };
+      const progressData = () => {
+        const nodeIndex = routeNodes.findIndex(node => node.id === routeStories[active].node);
+        const coordinates = geometry.coordinates.slice(0,geometry.nodeStops[nodeIndex] + 1);
+        if (coordinates.length === 1) coordinates.push([...coordinates[0]]);
+        return {type:'Feature' as const,properties:{},geometry:{type:'LineString' as const,coordinates}};
+      };
+      const focusNode = (id: string) => {
+        focused = true;
+        if (!map || !ready) return;
+        const place = routeNodes.find(node => node.id === id)!;
+        map.flyTo({center:[...place.coordinates],zoom:id === 'gyirong' || id === 'rasuwa' ? 10 : 8,duration:reducedMotion.matches ? 0 : 1200});
+      };
+      const fitRoute = (animate = true) => {
+        focused = false;
+        if (!map || !ready) return;
+        const mobile = container.clientWidth < 600;
+        map.fitBounds([[84.9,27.4],[91.5,29.95]],{
+          padding:{top:50,bottom:95,left:mobile ? 35 : 60,right:mobile ? 60 : 85},
+          duration:animate && !reducedMotion.matches ? 900 : 0,
+        });
+      };
+      const update = (focus = false) => {
+        const story = routeStories[active];
+        const indices = available();
+        root.querySelectorAll<HTMLElement>('[data-route-card]').forEach(card => { card.hidden = card.dataset.routeCard !== story.id; });
+        root.querySelectorAll<HTMLButtonElement>('[data-route-story]').forEach(button => {
+          button.setAttribute('aria-pressed',String(button.dataset.routeStory === story.id));
+          const index = routeStories.findIndex(item => item.id === button.dataset.routeStory);
+          button.closest<HTMLElement>('li')!.hidden = !indices.includes(index);
+        });
+        markers.forEach(({node,button}) => {
+          const enabled = indices.some(index => routeStories[index].node === node);
+          button.disabled = !enabled;
+          button.classList.toggle('is-selected',node === story.node);
+          button.setAttribute('aria-pressed',String(node === story.node));
+          const place = routeNodes.find(item => item.id === node)!;
+          button.setAttribute('aria-label',place.name[language()]);
+          button.querySelector('span')!.textContent = place.name[language()];
+        });
+        counter.textContent = `${String(indices.indexOf(active) + 1).padStart(2,'0')} / ${String(indices.length).padStart(2,'0')}`;
+        root.dataset.activeStory = story.id;
+        if (map && ready) (map.getSource('journey') as GeoJSONSource | undefined)?.setData(progressData());
+        positionLabels();
+        if (focus) focusNode(story.node);
+      };
+      const choose = (index: number,manual = true) => {
+        if (manual) stop();
+        active = index;
+        update(true);
+      };
+      const step = (direction: number,manual = true) => {
+        const indices = available();
+        const next = indices.indexOf(active) + direction;
+        if (!manual && next >= indices.length) { stop(); return; }
+        choose(indices[(next + indices.length) % indices.length],manual);
+      };
+      const loadMap = async () => {
+        if (loading || disposed) return;
+        const attempt = ++generation;
+        map?.remove();
+        map = undefined;
+        markers = [];
+        ready = false;
+        loading = true;
+        root.dataset.mapState = 'loading';
+        container.style.visibility = 'hidden';
+        feedback.hidden = false;
+        retry.hidden = true;
+        copy(status,'正在载入卫星地图…','Loading satellite map…');
+        const fail = () => {
+          if (disposed || attempt !== generation || ready) return;
+          generation++;
+          if (loadTimeout) clearTimeout(loadTimeout);
+          loadTimeout = undefined;
+          map?.remove(); map = undefined;
+          markers = [];
+          loading = false;
+          root.dataset.mapState = 'error';
+          copy(status,'卫星地图暂未载入，请重试。','Satellite map could not load. Please try again.');
+          feedback.hidden = false;
+          retry.hidden = false;
+        };
+        loadTimeout = setTimeout(fail,18000);
+        try {
+          const {default:maplibregl} = await import('maplibre-gl');
+          if (disposed || attempt !== generation) return;
+          map = new maplibregl.Map({
+            container,
+            style:{
+              version:8,
+              sources:{satellite:{type:'raster',tiles:['https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'}},
+              layers:[{id:'background',type:'background',paint:{'background-color':'#f7f7f2'}},{id:'satellite',type:'raster',source:'satellite',paint:{'raster-saturation':-.3,'raster-brightness-max':.82}}],
+            },
+            center:[88,28.8],zoom:5,minZoom:3,maxZoom:14,renderWorldCopies:false,attributionControl:{compact:true},
+          });
+          map.scrollZoom.disable();
+          map.touchZoomRotate.disableRotation();
+          map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+          map.on('load',() => {
+            if (!map || disposed || attempt !== generation) return;
+            map.addSource('route',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:geometry.coordinates}}});
+            map.addSource('journey',{type:'geojson',data:progressData()});
+            map.addLayer({id:'route-shadow',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#183b2b','line-width':7,'line-opacity':.8}});
+            map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#edce83','line-width':3}});
+            map.addLayer({id:'journey-progress',type:'line',source:'journey',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff5d5','line-width':3.5}});
+            markers = routeNodes.map(place => {
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.className = 'gyirong-satellite-node';
+              button.dataset.routeNode = place.id;
+              button.dataset.satelliteNode = place.id;
+              const label = document.createElement('span');
+              label.textContent = place.name[language()];
+              button.append(label);
+              button.addEventListener('click',() => {
+                const index = available().find(i => routeStories[i].node === place.id);
+                if (index !== undefined) choose(index);
+              },{signal});
+              const marker = new maplibregl.Marker({element:button,anchor:'center'}).setLngLat([...place.coordinates]).addTo(map!);
+              return {node:place.id,marker,button};
+            });
+            ready = true;
+            loading = false;
+            if (loadTimeout) clearTimeout(loadTimeout);
+            loadTimeout = undefined;
+            root.dataset.mapState = 'ready';
+            container.style.visibility = '';
+            feedback.hidden = true;
+            map.resize();
+            update();
+            if (focused) focusNode(routeStories[active].node);
+            else fitRoute(false);
+            compactMobileAttribution();
+          });
+          map.on('error',() => {
+            if (!ready) { fail(); return; }
+            if (disposed || attempt !== generation) return;
+            copy(status,'部分卫星影像暂未载入，可重试。','Some satellite imagery could not load. You can try again.');
+            feedback.hidden = false;
+            retry.hidden = false;
+          });
+          map.on('move',positionLabels);
+          map.on('resize',() => { if (!focused) fitRoute(false); positionLabels(); compactMobileAttribution(); });
+        } catch { fail(); }
+      };
+      root.addEventListener('click',event => {
+        const target = event.target as Element;
+        const category = target.closest<HTMLButtonElement>('[data-route-filter]');
+        if (category) {
+          stop();
+          filter = category.dataset.routeFilter!;
+          root.querySelectorAll<HTMLElement>('[data-route-filter]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.routeFilter === filter)));
+          if (!available().includes(active)) active = available()[0];
+          update(filter !== 'all');
+          if (filter === 'all') fitRoute();
+          return;
+        }
+        const story = target.closest<HTMLElement>('[data-route-story]');
+        if (story) { choose(routeStories.findIndex(item => item.id === story.dataset.routeStory)); return; }
+        const action = target.closest<HTMLElement>('[data-route-action]')?.dataset.routeAction;
+        if (action === 'previous') step(-1);
+        if (action === 'next') step(1);
+        if (action === 'overview') { stop(); fitRoute(); }
+        if (action === 'retry') { stop(); void loadMap(); }
+        if (action === 'play') {
+          if (timer) { stop(); return; }
+          const indices = available();
+          if (active === indices.at(-1)) choose(indices[0],false);
+          else focusNode(routeStories[active].node);
+          root.dataset.playing = 'true';
+          play.setAttribute('aria-pressed','true');
+          copy(play,'暂停游览','Pause journey');
+          timer = setInterval(() => step(1,false),6500);
+        }
+      },{signal});
+      root.addEventListener('keydown',event => {
+        const target = event.target as Element;
+        if (target === stage || target.closest('[data-route-node]')) {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); step(event.key === 'ArrowRight' ? 1 : -1); }
+          if (event.key === 'Home') { event.preventDefault(); stop(); fitRoute(); }
+          if (event.key === 'Escape') stop();
+        }
+      },{signal});
+      window.addEventListener('respace-language-change',() => update(),{signal});
+      document.addEventListener('visibilitychange',() => { if (document.hidden) { stop(); map?.stop(); } },{signal});
+      reducedMotion.addEventListener('change',() => { stop(); map?.stop(); },{signal});
+      window.addEventListener('pagehide',() => { stop(); map?.stop(); },{signal});
+      const observer = new IntersectionObserver(entries => { if (!entries[0].isIntersecting) { stop(); map?.stop(); } },{threshold:.05});
+      observer.observe(stage);
+      update();
+      void loadMap();
+      this.dispose = () => {
+        disposed = true;
+        generation++;
+        stop();
+        if (loadTimeout) clearTimeout(loadTimeout);
+        observer.disconnect();
+        abort.abort();
+        map?.remove();
+      };
+    }
+    disconnectedCallback() { this.dispose?.(); this.dispose = undefined; }
+  }
+  if (!customElements.get('gyirong-route-map')) customElements.define('gyirong-route-map',GyirongRouteMap);
+</script>
+
+<style>
+  .route-map { display:block; margin:1.4rem 0 3rem; background:var(--paper); }
+  .route-map [hidden] { display:none !important; }
+  .route-heading { color:var(--forest); font-size:1.05rem; font-weight:650; margin:0 0 .8rem; }
+  .route-toolbar,.route-reader,.route-card,.route-story-list { background:var(--paper); border:0; }
+  .route-toolbar { padding:0 0 .8rem; }
+  .route-filters { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .route-map button { font:inherit; cursor:pointer; background:var(--paper); color:var(--forest); }
+  .route-filters button { display:inline-flex; align-items:center; gap:.4rem; padding:.5rem .65rem; border:0; color:var(--muted); font-size:.79rem; }
+  .route-filters button[aria-pressed="true"] { color:var(--forest); font-weight:700; text-decoration:underline; text-underline-offset:.5em; }
+  .route-filters i { width:.43rem; height:.43rem; background:var(--category-color); border-radius:100%; }
+  .route-map button:focus-visible,.route-stage:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+  .route-main { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr); gap:1.6rem; }
+  .route-stage { min-height:465px; position:relative; isolation:isolate; overflow:hidden; background:var(--paper); }
+  .route-geographic-map { position:absolute; inset:0; }
+  .map-feedback { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.65rem; pointer-events:none; }
+  .route-map-status { margin:0; padding:.65rem 1rem; background:var(--paper); color:var(--muted); text-align:center; font-size:.82rem; }
+  .map-feedback button { padding:.5rem .8rem; border:0; text-decoration:underline; text-underline-offset:.25em; pointer-events:auto; font-size:.8rem; }
+  .stage-controls { position:absolute; z-index:3; right:1rem; bottom:1rem; display:flex; gap:.4rem; }
+  .stage-controls button { min-height:37px; padding:.45rem .65rem; border:0; border-radius:2px; font-size:.75rem; }
+  .stage-controls button[aria-pressed="true"] { font-weight:700; text-decoration:underline; text-underline-offset:.3em; }
+  .route-geographic-map :global(.maplibregl-ctrl-bottom-right) { bottom:3.6rem; }
+  .route-geographic-map :global(.maplibregl-ctrl-attrib) { font-size:9px; }
+  .route-geographic-map :global(.maplibregl-ctrl-group) { background:var(--paper); box-shadow:none; }
+  .route-geographic-map :global(.maplibregl-ctrl-group button + button) { border-top:0; }
+  :global(.gyirong-satellite-node) { width:16px; height:16px; border:2px solid #fffbed; background:#b89548; border-radius:100%; cursor:pointer; box-shadow:0 1px 4px #14261d; padding:0; }
+  :global(.gyirong-satellite-node span) { position:absolute; top:-9px; left:20px; padding:3px 5px; background:#143528e8; color:#fffce8; font:600 12px/1.5 Inter,system-ui,sans-serif; width:max-content; max-width:160px; border-radius:2px; }
+  :global(.gyirong-satellite-node.is-selected) { outline:5px solid #e0c37f66; z-index:3; }
+  :global(.gyirong-satellite-node:disabled) { opacity:.3; cursor:default; }
+  :global(.gyirong-satellite-node:focus-visible) { outline:3px solid #fffbed; outline-offset:4px; }
+  .route-reader { display:flex; flex-direction:column; min-width:0; }
+  .route-card { padding:.8rem 0 1.1rem; flex:1; }
+  .story-meta { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; font-size:.72rem; color:var(--muted); }
+  .story-category { color:var(--story-color); font-weight:700; }
+  .story-place { display:flex; align-items:center; gap:.65rem; margin:1.4rem 0 .75rem; color:var(--forest); font-size:.8rem; }
+  .story-number { font-size:1.7rem; font-family:Georgia,serif; color:#9ba78e; line-height:1; }
+  .route-card h4 { font-size:clamp(1.1rem,1.7vw,1.4rem); line-height:1.5; color:var(--forest); margin:0 0 1rem; text-wrap:balance; }
+  .story-body { font-size:.89rem; line-height:1.9; margin:0 0 1.2rem; }
+  .story-source { color:var(--forest); font-size:.69rem; line-height:1.8; text-underline-offset:.25em; overflow-wrap:anywhere; }
+  .story-navigation { display:flex; justify-content:space-between; align-items:center; padding:.55rem 0; margin-top:auto; }
+  .story-navigation button { width:36px; height:36px; border:0; font-size:1.15rem; }
+  .route-counter { color:var(--muted); font-size:.75rem; font-variant-numeric:tabular-nums; }
+  .route-story-list { list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:0; margin:1rem 0 0; }
+  .route-story-list li { min-width:0; }
+  .route-story-list button { display:flex; width:100%; height:100%; gap:.5rem; text-align:left; align-items:baseline; padding:.8rem .6rem; border:0; color:var(--muted); font-size:.73rem; line-height:1.5; }
+  .route-story-list button[aria-pressed="true"] { color:var(--forest); font-weight:650; text-decoration:underline; text-underline-offset:.4em; }
+  .stop-index { color:#8b987f; font-family:Georgia,serif; font-size:.82rem; }
+  .no-script { position:relative; z-index:4; padding:1rem; background:var(--paper); font-size:.8rem; }
+  @media (max-width:760px) {
+    .route-main { grid-template-columns:1fr; gap:1rem; }
+    .route-stage { min-height:360px; }
+    .route-card { padding:.5rem 0 1rem; }
+    .story-place { margin-top:1rem; }
+    .route-card h4 { font-size:1.22rem; }
+    .story-body { margin-bottom:1rem; }
+    .route-story-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .route-filters { gap:0; }
+    .route-filters button { padding:.45rem .55rem; }
+  }
+</style>

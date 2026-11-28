@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShareMenu from '../components/ShareMenu.astro';
 import { withBase } from '../data/site';
+import { titleZh as gyirongTitleZh, titleEn as gyirongTitleEn, summaryZh as gyirongSummaryZh, summaryEn as gyirongSummaryEn } from '../data/gyirongEssay';
 
 const articles = [
   {
@@ -9,14 +10,14 @@ const articles = [
     number: '003',
     dateEn: 'November 2026',
     dateZh: '2026年11月',
-    tagsEn: ['Himalaya', 'Transboundary floods', 'Recovery'],
-    tagsZh: ['喜马拉雅', '跨境洪水', '灾后恢复'],
-    titleEn: 'Two floods, one valley',
-    titleZh: '两场洪水，一条河谷',
-    excerptEn: 'Two Himalayan floods reached the same crossing between China and Nepal. What had been rebuilt when the second flood arrived?',
-    excerptZh: '吉隆—热索瓦口岸两次断桥。沿河谷追溯两场洪水，也看看第二场洪水到来时，人们刚刚恢复了什么。',
-    keywordsEn: 'Gyirong–Rasuwa · river corridors · repeated exposure · border trade · hydropower',
-    keywordsZh: '吉隆—热索瓦 · 河谷走廊 · 重复暴露 · 边境贸易 · 水电'
+    tagsEn: ['Historical routes', 'Place attachment', 'Risk and everyday life'],
+    tagsZh: ['蕃尼古道', '地方依恋', '风险与生活'],
+    titleEn: gyirongTitleEn,
+    titleZh: gyirongTitleZh,
+    excerptEn: gyirongSummaryEn,
+    excerptZh: gyirongSummaryZh,
+    keywordsEn: 'Gyirong · Tibet–Nepal route · environmental change · livelihoods · place attachment',
+    keywordsZh: '吉隆沟 · 蕃尼古道 · 环境变化 · 通道生计 · 地方依恋'
   },
   {
     href: '/copresent-places/002/',
